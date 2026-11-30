@@ -115,7 +115,7 @@
   .cardwrap { flex: 1; display: flex; align-items: center; justify-content: center; perspective: 1200px; padding: 14px 0; }
   .card { width: 100%; background: var(--card); color: var(--ink); border-radius: var(--radius); padding: 26px 22px 22px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.7); position: relative; animation: flip .45s cubic-bezier(.2,.8,.3,1.2); }
   @keyframes flip { from { transform: rotateY(-90deg) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
-  .card .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #9a4766; }
+  .card .tag { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #9a4766; }
   .card .lvl { position: absolute; top: 22px; right: 20px; font-size: 14px; }
   .card .title { font-size: 25px; font-weight: 800; margin: 12px 0 8px; line-height: 1.15; }
   .card .body { font-size: 18.5px; line-height: 1.45; }
@@ -202,7 +202,17 @@
     <div class="switch" id="esc"></div>
   </div>
 
-  <h2>Čo hráme</h2>
+  <h2>Kde hráme</h2>
+  <div class="seg" id="place" style="grid-template-columns:1fr 1fr">
+    <button data-v="home">🏠 Doma<small>všetky karty</small></button>
+    <button data-v="car">🚗 V aute<small>jazda aj zastávka</small></button>
+  </div>
+  <div class="toggle" id="carNote" style="display:block;font-size:14px;line-height:1.4">
+    🚦 <b>Počas jazdy</b> sú len karty na rozprávanie. Telefón drží a karty nahlas číta spolujazdec, vodič sa sústredí na cestu.<br>
+    🅿️ <b>Stojíme</b> zapnite, len keď auto stojí s vypnutým motorom na súkromnom, skrytom mieste – sex na verejnosti je priestupok.
+  </div>
+
+  <h2 id="catsTitle">Čo hráme</h2>
   <div class="chips" id="catChips"></div>
 
   <div class="spacer"></div>
@@ -223,6 +233,10 @@
       <div class="sub">Na ťahu je</div>
       <div class="who" id="who">—</div>
       <div class="heat" id="heat"></div>
+    </div>
+    <div class="seg" id="drive" style="grid-template-columns:1fr 1fr;margin-top:14px">
+      <button data-v="j">🚦 Ideme<small>len rozprávanie</small></button>
+      <button data-v="p">🅿️ Stojíme<small>auto zaparkované</small></button>
     </div>
     <div class="spacer" style="flex:.4"></div>
     <div class="cats" id="cats"></div>
@@ -540,6 +554,86 @@
     { c: "hra", l: 3, t: "Odmena a trest: kladieš {P3} otázky o sebe. Za správnu odpoveď dostane bozk, kam si vyberie, za nesprávnu jemné plesnutie po zadku." },
   ];
 
+  /* ============================================================
+     REŽIM V AUTE
+     m: "j" = počas jazdy (len rozprávanie, nič fyzické, nič pre vodiča okrem reči)
+        "p" = auto stojí (zaparkované, motor vypnutý, súkromné miesto)
+     ============================================================ */
+  const CAR_CARDS = [
+    // ---------- JAZDA: PRAVDA ----------
+    { m: "j", c: "pravda", l: 1, t: "Kam by si so mnou najradšej [B:odcestoval/odcestovala] a čo by sme tam robili?" },
+    { m: "j", c: "pravda", l: 1, t: "Ktorá naša spoločná cesta bola zatiaľ najkrajšia?" },
+    { m: "j", c: "pravda", l: 1, t: "Ktorá pesnička ti pripomína nás dvoch? Spolujazdec ju môže pustiť." },
+    { m: "j", c: "pravda", l: 1, t: "Čo ťa na mne najviac priťahovalo, keď sme sa spoznali?" },
+    { m: "j", c: "pravda", l: 1, t: "Ako by vyzeral náš dokonalý víkend len vo dvojici?" },
+    { m: "j", c: "pravda", l: 1, t: "Na čo sa so mnou najviac tešíš v najbližších mesiacoch?" },
+    { m: "j", c: "pravda", l: 2, t: "Čo by si mi [B:urobil/urobila], keby sme teraz zastavili na opustenom mieste?" },
+    { m: "j", c: "pravda", l: 2, t: "Kde v aute by si to [B:chcel/chcela] skúsiť – vpredu, na zadnom sedadle, alebo inde?" },
+    { m: "j", c: "pravda", l: 2, t: "Čo by som si [A:mal/mala] obliecť na našu najbližšiu spoločnú jazdu?" },
+    { m: "j", c: "pravda", l: 2, t: "Ktorá moja fotka ťa najviac rozpáli?" },
+    { m: "j", c: "pravda", l: 2, t: "Na čo si [B:myslel/myslela], keď si ma naposledy [B:videl/videla] vyzliekať sa?" },
+    { m: "j", c: "pravda", l: 3, t: "Opíš, čo by sme robili, keby sme teraz boli doma v posteli – krok za krokom." },
+    { m: "j", c: "pravda", l: 3, t: "Aká je tvoja najdivokejšia fantázia s autom?" },
+    { m: "j", c: "pravda", l: 3, t: "Čo presne mi urobíš, keď dorazíme domov?" },
+    { m: "j", c: "pravda", l: 3, t: "Keby sme mali na jednu noc hotelovú izbu – čo všetko by sa tam dialo?" },
+    { m: "j", c: "pravda", l: 3, t: "Ktorá naša noc ti teraz napadne ako prvá – a prečo práve tá?" },
+
+    // ---------- JAZDA: VÝZVY (len slovné) ----------
+    { m: "j", c: "vyzva", l: 1, t: "Povedz {P3} tri veci, za ktoré si [A:vďačný/vďačná]." },
+    { m: "j", c: "vyzva", l: 1, t: "Vymysli pre {P4} novú romantickú prezývku. Do konca cesty ju používaš." },
+    { m: "j", c: "vyzva", l: 1, t: "Zaspievaj {P3} kúsok pesničky, ktorá ti {ho} pripomína." },
+    { m: "j", c: "vyzva", l: 1, t: "Opíš vaše prvé rande tak, ako si ho pamätáš ty." },
+    { m: "j", c: "vyzva", l: 2, t: "Prezraď {P3}, akú máš dnes spodnú bielizeň – a opíš ju." },
+    { m: "j", c: "vyzva", l: 2, t: "Povedz {P3} jednu vec, ktorú {mu} dnes v noci určite urobíš." },
+    { m: "j", c: "vyzva", l: 2, t: "Opíš {P3} najkrajšiu časť [B:jeho/jej] tela – podrobne a bez hanby." },
+    { m: "j", c: "vyzva", l: 2, t: "Vymysli plán na dnešný večer len pre vás dvoch – od príchodu domov až po zaspávanie." },
+    { m: "j", c: "vyzva", l: 3, t: "Opíš {P3} do detailu, čo by si s {nim} teraz [A:robil/robila], keby ste nesedeli v aute.", s: 60 },
+    { m: "j", c: "vyzva", l: 3, t: "Povedz nahlas tri slová, ktoré ťa vzrušujú. {P} musí každé zopakovať." },
+    { m: "j", c: "vyzva", l: 3, t: "Vyrozprávaj {P3} krátky pikantný príbeh o vás dvoch – aspoň minútu.", s: 60 },
+    { m: "j", c: "vyzva", l: 3, t: "Sľúb {P3} jednu odvážnu vec, ktorú spravíte, keď zaparkujete. {P} rozhodne, či ju prijíma." },
+
+    // ---------- JAZDA: HRY (slovné) ----------
+    { m: "j", c: "hra", l: 1, t: "Čo by si radšej: striedajte sa v otázkach typu „more alebo hory?“. Päť kôl, začínaš ty." },
+    { m: "j", c: "hra", l: 1, t: "Hádaj pesničku: zamrmli melódiu a {P} háda. Tri pokusy." },
+    { m: "j", c: "hra", l: 1, t: "Spomienky: striedajte sa v hovorení „Pamätáš si, keď…“. Kto prvý nevie nič nové, prehráva." },
+    { m: "j", c: "hra", l: 2, t: "Pikantné „Čo by si radšej“: tri otázky, každá pikantnejšia ako predchádzajúca. Začínaš ty." },
+    { m: "j", c: "hra", l: 2, t: "Slovná asociácia: povedz slovo, {P} povie prvé, čo {mu} napadne. Kto prvý povie niečo neslušné, prehráva." },
+    { m: "j", c: "hra", l: 3, t: "Dražba: striedavo ponúkate, čo urobíte druhému doma. Kto ponúkne viac, vyhráva – a musí to splniť." },
+    { m: "j", c: "hra", l: 3, t: "Do cieľa: kým nedorazíte, povie {P} pri každej červenej na semafore jednu svoju fantáziu." },
+
+    // ---------- STOJÍME: POLOHY ----------
+    { m: "p", c: "poloha", l: 2, title: "Zadné sedadlo – v lone", t: "{ON} sedí na zadnom sedadle, {ONA} si [ON:mu/jej] sadne do lona tvárou k tvári.", tip: "Predné sedadlá posuňte úplne dopredu – získate miesto." },
+    { m: "p", c: "poloha", l: 2, title: "Sklopené sedadlo", t: "Sedadlo spolujazdca sklopte čo najviac. {ON} si naň ľahne na chrbát a {ONA} si sadne navrch." },
+    { m: "p", c: "poloha", l: 2, title: "Zadné sedadlo – chrbtom", t: "{ON} sedí na zadnom sedadle, {ONA} si [ON:naňho/na ňu] sadne chrbtom a opiera sa o predné sedadlá." },
+    { m: "p", c: "poloha", l: 2, title: "Ležmo vzadu", t: "{ONA} leží na zadnom sedadle na chrbte, {ON} je nad [ONA:ním/ňou]. Jedna noha môže ísť hore na opierku." },
+    { m: "p", c: "poloha", l: 3, title: "Na kolenách vzadu", t: "{ONA} kľačí na zadnom sedadle a opiera sa o dvere, {ON} je za [ONA:ním/ňou]." },
+    { m: "p", c: "poloha", l: 3, title: "Sklopený kufor", t: "Ak sa dajú zadné sedadlá sklopiť, máte malú posteľ. Vyberte si akúkoľvek polohu z domácej hry." },
+    { m: "p", c: "poloha", l: 3, title: "Za volantom", t: "Sedadlo vodiča posuňte úplne dozadu. {ON} sedí, {ONA} si [ON:mu/jej] sadne do lona.", tip: "Pozor na volant a klaksón 😄" },
+    { m: "p", c: "poloha", l: 3, title: "Rýchlovka v aute", t: "Vyzliecť sa smie len to najnutnejšie, poloha je na vás. Máte päť minút.", s: 300 },
+
+    // ---------- STOJÍME: VÝZVY ----------
+    { m: "p", c: "vyzva", l: 1, t: "Sklopte sedadlá, pustite pomalú pesničku a celú minútu sa len bozkávajte.", s: 60 },
+    { m: "p", c: "vyzva", l: 1, t: "Pobozkaj {P4} na krk a na ucho – pomaly." },
+    { m: "p", c: "vyzva", l: 1, t: "Napíš {P3} prstom na dlaň krátky odkaz. {P} ho musí uhádnuť." },
+    { m: "p", c: "vyzva", l: 2, t: "Presuňte sa na zadné sedadlo a bozkávajte sa, akoby ste mali opäť osemnásť.", s: 120 },
+    { m: "p", c: "vyzva", l: 2, t: "Vyzleč si jeden kúsok oblečenia – v aute je málo miesta, tak to bude zábava." },
+    { m: "p", c: "vyzva", l: 2, t: "Sadni si {P3} do lona na zadnom sedadle a bozkávajte sa. {P} má ruky položené na sedadle.", s: 90 },
+    { m: "p", c: "vyzva", l: 2, t: "Hlaď {P4} po stehne, kým jeden z vás nepovie „ideme dozadu“." },
+    { m: "p", c: "vyzva", l: 2, t: "Zarosené okná: bozkávajte sa tak dlho, kým sa okná nezarosia." },
+    { m: "p", c: "vyzva", l: 3, t: "Uspokojuj {P4} rukou, kým sedí na svojom mieste. {P} sa celý čas pozerá do tvojich očí.", s: 120 },
+    { m: "p", c: "vyzva", l: 3, t: "Potešuj {P4} ústami. {P} si vyberie, či vpredu alebo vzadu.", s: 90 },
+    { m: "p", c: "vyzva", l: 3, t: "Zadné sedadlo – hneď teraz. Polohu vyberá {P}." },
+    { m: "p", c: "vyzva", l: 3, t: "Na hranu: priveď {P4} tesne pred vyvrcholenie a zastav sa. Dokončíte to až doma." },
+
+    // ---------- STOJÍME: DOTYKY ----------
+    { m: "p", c: "dotyk", l: 1, t: "Masíruj {P3} šiju a ramená, kým sedí na svojom mieste.", s: 90 },
+    { m: "p", c: "dotyk", l: 1, t: "Hlaď {P4} po ruke a dlani – pomaly, prst po prste.", s: 60 },
+    { m: "p", c: "dotyk", l: 2, t: "Ruka pod tričko: hlaď {P4} po bruchu a chrbte.", s: 90 },
+    { m: "p", c: "dotyk", l: 2, t: "Bozkávaj {P4} na krku a pritom {ho} hlaď po stehne.", s: 90 },
+    { m: "p", c: "dotyk", l: 3, t: "Hlaď {P4} medzi nohami – zatiaľ len cez oblečenie.", s: 90 },
+    { m: "p", c: "dotyk", l: 3, t: "Sklopte sedadlo a bozkávaj {P4} od pupka nadol.", s: 90 },
+  ];
+
   const DICE_ACT = [
     ["💋", "Pobozkaj"], ["👅", "Olízni"], ["🤲", "Masíruj"], ["🪶", "Pohlaď"],
     ["🤭", "Poštekli"], ["✨", "Prejdi prstami po"], ["🦷", "Jemne zahryzni"], ["🫦", "Cmúľ"], ["✋", "Stisni"],
@@ -563,6 +657,8 @@
     names: store.get("names", ["", ""]),
     genders: store.get("genders", ["m", "f"]),
     custom: store.get("custom", []),
+    place: store.get("place", "home"),
+    drive: "j",
     level: store.get("level", 2),
     escalate: store.get("escalate", true),
     cats: store.get("cats", Object.keys(CATS)),
@@ -619,6 +715,17 @@
   /* --- balíky kariet bez opakovania --- */
   function draw(cat) {
     const h = heat();
+    if (S.place === "car") {
+      const key = "car:" + S.drive + ":" + cat + ":" + h;
+      if (!S.decks[key] || !S.decks[key].length) {
+        const all = CAR_CARDS.filter((c) => c.m === S.drive && c.c === cat);
+        let pool = all.filter((c) => c.l === h);
+        if (pool.length < 3) pool = all.filter((c) => c.l <= h);
+        if (!pool.length) pool = all;
+        S.decks[key] = shuffle(pool.slice());
+      }
+      return S.decks[key].pop();
+    }
     const key = cat + ":" + h;
     if (!S.decks[key] || !S.decks[key].length) {
       // najprv karty presne aktuálnej intenzity, doplnené nižšími
@@ -632,6 +739,14 @@
     return S.decks[key].pop();
   }
 
+  // kategórie, ktoré sa dajú práve hrať
+  function playCats() {
+    if (S.place !== "car") return S.cats;
+    const avail = Object.keys(CATS).filter((k) => CAR_CARDS.some((c) => c.m === S.drive && c.c === k));
+    const chosen = avail.filter((k) => S.cats.includes(k));
+    return chosen.length ? chosen : avail;
+  }
+
   /* --- SETUP --- */
   function renderSetup() {
     $("#n1").value = S.names[0];
@@ -642,12 +757,19 @@
     $("#escRow").style.display = S.level === 1 ? "none" : "";
     $("#catChips").innerHTML = Object.entries(CATS).map(([k, c]) =>
       `<button class="chip ${S.cats.includes(k) ? "on" : ""}" data-k="${k}">${c.ic} ${c.name}</button>`).join("");
-    $("#start").disabled = !S.cats.length;
+    document.querySelectorAll("#place button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.place));
+    $("#carNote").style.display = S.place === "car" ? "block" : "none";
+    $("#catsTitle").textContent = S.place === "car" ? "Čo hráme (v aute podľa toho, či idete alebo stojíte)" : "Čo hráme";
+    $("#start").disabled = S.place !== "car" && !S.cats.length;
   }
 
   $("#lvl").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     S.level = +b.dataset.v; store.set("level", S.level); renderSetup();
+  });
+  $("#place").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.place = b.dataset.v; store.set("place", S.place); renderSetup();
   });
   $("#escRow").addEventListener("click", () => { S.escalate = !S.escalate; store.set("escalate", S.escalate); renderSetup(); });
   $("#catChips").addEventListener("click", (e) => {
@@ -663,7 +785,7 @@
 
   $("#start").addEventListener("click", () => {
     document.activeElement && document.activeElement.blur();
-    S.decks = {}; S.round = 0; S.turn = Math.random() < 0.5 ? 0 : 1;
+    S.decks = {}; S.round = 0; S.turn = Math.random() < 0.5 ? 0 : 1; S.drive = "j";
     renderGame(); show("game"); keepAwake();
     toast("Začína " + name(S.turn) + " 🎉");
   });
@@ -678,11 +800,16 @@
     renderScore();
     $("#who").textContent = name(S.turn);
     $("#heat").textContent = HEAT_LABEL[heat()];
-    const cats = S.cats.map((k) => {
+    const car = S.place === "car";
+    $("#drive").style.display = car ? "" : "none";
+    document.querySelectorAll("#drive button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.drive));
+    $("#diceBtn").style.visibility = car && S.drive === "j" ? "hidden" : "";
+    const list = playCats();
+    const cats = list.map((k) => {
       const c = CATS[k];
       return `<button class="cat" data-k="${k}"><span class="ic">${c.ic}</span><span><b>${c.name}</b><small>${c.desc}</small></span></button>`;
     });
-    cats.push(`<button class="cat random ${S.cats.length % 2 ? "half" : "wide"}" data-k="*"><span class="ic">🎰</span><span><b>Prekvap ma</b><small>Náhodná kategória</small></span></button>`);
+    cats.push(`<button class="cat random ${list.length % 2 ? "half" : "wide"}" data-k="*"><span class="ic">🎰</span><span><b>Prekvap ma</b><small>Náhodná kategória</small></span></button>`);
     $("#cats").innerHTML = cats.join("");
     $("#pick").style.display = "flex";
     $("#show").style.display = "none";
@@ -691,10 +818,17 @@
   $("#cats").addEventListener("click", (e) => {
     const b = e.target.closest(".cat"); if (!b) return;
     let k = b.dataset.k;
-    if (k === "*") k = pick(S.cats);
+    if (k === "*") k = pick(playCats());
     S.current = draw(k);
     renderCard();
     vibrate(15);
+  });
+
+  $("#drive").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.dataset.v === S.drive) return;
+    if (b.dataset.v === "p" && !confirm("Stojíte? Auto musí stáť s vypnutým motorom na súkromnom, skrytom mieste.")) return;
+    S.drive = b.dataset.v; renderGame();
+    toast(S.drive === "j" ? "🚦 Jazda – len rozprávanie" : "🅿️ Stojíme – užite si to");
   });
 
   let timer = null;
@@ -709,6 +843,7 @@
       ? `<div class="for">🗣️ Číta ${esc(name(S.turn))} · odpovedá ${esc(name(1 - S.turn))}</div>`
       : c.c === "poloha" ? `<div class="for">💑 Pre vás oboch · ťahal${S.genders[S.turn] === "f" ? "a" : ""} ${esc(name(S.turn))}</div>`
       : `<div class="for">👉 Plní ${esc(name(S.turn))}</div>`;
+    if (c.m === "j") html += `<div class="for" style="background:#2a1020;margin-left:6px">📱 Číta spolujazdec</div>`;
     if (c.title) html += `<div class="title">${fill(c.title)}</div>`;
     html += `<div class="body" ${c.title ? "" : 'style="margin-top:14px;font-size:21px"'}>${fill(c.t)}</div>`;
     if (c.tip) html += `<div class="tip">💡 ${fill(c.tip)}</div>`;
