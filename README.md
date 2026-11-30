@@ -5,6 +5,7 @@ Webová aplikácia (PWA) pre iPhone aj Android. Všetko je v `index.html`, ostat
 
 ## Čo hra obsahuje
 - **Polohy** (38), **Výzvy** (59), **Pravda** (39), **Dotyky** (25), **Hra/role** (22) – spolu 183 kariet
+- **Vlastné karty** – v appke (✏️ Vlastné karty) si pridáš kartu do ľubovoľnej kategórie a intenzity, aj s časovačom; ukladá sa v telefóne
 - Pri menách sa volí muž/žena – texty sa podľa toho správne skloňujú
 - 3 intenzity: 🌸 Jemná, 🌶️ Pikantná, 🔥 Horúca + režim „postupne pridávať“
 - Časovač pri úlohách (pípne a zavibruje), skóre, striedanie hráčov

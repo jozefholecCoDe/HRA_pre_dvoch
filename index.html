@@ -150,6 +150,20 @@
   .sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: rgba(255,255,255,.25); margin: 0 auto 12px; }
   .sheet .btn { margin-top: 10px; }
 
+  /* vlastné karty */
+  .form { display: flex; flex-direction: column; gap: 10px; }
+  .form textarea { width: 100%; min-height: 110px; border: 0; outline: none; resize: vertical; border-radius: 14px; padding: 12px 14px; background: rgba(255,255,255,.07); font: inherit; font-size: 17px; color: var(--text); -webkit-user-select: text; user-select: text; }
+  .form select { width: 100%; border: 0; outline: none; border-radius: 14px; padding: 13px 14px; background: rgba(255,255,255,.07); font: inherit; font-size: 16px; color: var(--text); -webkit-appearance: none; appearance: none; }
+  .form select option { color: #000; }
+  .ins { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ins button { font-size: 14px; padding: 7px 12px; border-radius: 99px; background: rgba(255,255,255,.1); }
+  .clist { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .citem { display: flex; gap: 10px; align-items: flex-start; background: rgba(255,255,255,.07); border-radius: 14px; padding: 12px 12px 12px 14px; }
+  .citem .tx { flex: 1; font-size: 15px; }
+  .citem .tx small { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 3px; }
+  .citem .del { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.08); flex: none; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 14px; }
+  .mine { font-size: 12px; color: #9a4766; margin-left: 4px; }
   .toast { position: fixed; left: 50%; top: calc(var(--safe-t) + 14px); transform: translate(-50%, -150%); background: #fff; color: var(--ink); padding: 10px 16px; border-radius: 99px; font-weight: 600; font-size: 15px; transition: transform .3s; z-index: 20; white-space: nowrap; }
   .toast.show { transform: translate(-50%, 0); }
 </style>
@@ -193,7 +207,7 @@
 
   <div class="spacer"></div>
   <button class="btn btn-primary" id="start">Začať hru</button>
-  <button class="btn btn-ghost" id="toDice" style="margin-top:10px">🎲 Len kocky</button>
+  <div class="names" style="margin-top:10px"><button class="btn btn-ghost" id="toDice">🎲 Len kocky</button><button class="btn btn-ghost" id="toCustom">✏️ Vlastné karty</button></div>
 </section>
 
 <!-- Hra -->
@@ -240,12 +254,50 @@
   <button class="btn btn-primary" id="rollBtn">Hodiť kockami</button>
 </section>
 
+<!-- Vlastné karty -->
+<section id="customScreen" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" id="customBack" aria-label="Späť">‹</button>
+    <div style="font-weight:700">Vlastné karty</div>
+    <div style="width:42px"></div>
+  </div>
+
+  <h2>Nová karta</h2>
+  <div class="form">
+    <select id="cCat"></select>
+    <div class="seg" id="cLvl">
+      <button data-v="1">🌸 Jemná</button>
+      <button data-v="2">🌶️ Pikantná</button>
+      <button data-v="3">🔥 Horúca</button>
+    </div>
+    <textarea id="cText" maxlength="400" placeholder="Napíš úlohu pre toho, kto je na ťahu – napr. „Pobozkaj partnera na krk.“"></textarea>
+    <div class="ins">
+      <button data-t="{A}">+ meno toho, kto je na ťahu</button>
+      <button data-t="{P}">+ meno partnera/ky</button>
+    </div>
+    <select id="cTime">
+      <option value="0">⏱ Bez časovača</option>
+      <option value="30">⏱ 30 sekúnd</option>
+      <option value="60">⏱ 1 minúta</option>
+      <option value="120">⏱ 2 minúty</option>
+      <option value="180">⏱ 3 minúty</option>
+      <option value="300">⏱ 5 minút</option>
+    </select>
+    <button class="btn btn-primary" id="cAdd">Pridať kartu</button>
+  </div>
+
+  <h2 id="cCount">Moje karty</h2>
+  <div class="clist" id="cList"></div>
+  <p class="note">Vlastné karty sa ukladajú len v tomto telefóne a v hre sa ťahajú spolu s ostatnými (ak je ich kategória zapnutá a intenzita nie je vyššia ako aktuálna).</p>
+</section>
+
 <!-- Menu -->
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet">
   <div class="grab"></div>
   <button class="btn btn-ghost" id="mSwap">Zmeniť, kto je na ťahu</button>
   <button class="btn btn-ghost" id="mReset">Vynulovať skóre</button>
+  <button class="btn btn-ghost" id="mCustom">✏️ Vlastné karty</button>
   <button class="btn btn-ghost" id="mSetup">Nastavenia hry</button>
   <button class="btn btn-primary" id="mClose">Pokračovať</button>
 </div>
@@ -510,6 +562,7 @@
   const S = {
     names: store.get("names", ["", ""]),
     genders: store.get("genders", ["m", "f"]),
+    custom: store.get("custom", []),
     level: store.get("level", 2),
     escalate: store.get("escalate", true),
     cats: store.get("cats", Object.keys(CATS)),
@@ -571,6 +624,8 @@
       // najprv karty presne aktuálnej intenzity, doplnené nižšími
       let pool = CARDS.filter((c) => c.c === cat && c.l === h);
       if (pool.length < 4) pool = CARDS.filter((c) => c.c === cat && c.l <= h);
+      // vlastné karty sa pridajú vždy, ak ich intenzita nie je vyššia
+      pool = pool.concat(S.custom.filter((c) => c.c === cat && c.l <= h));
       if (!pool.length) pool = CARDS.filter((c) => c.c === cat);
       S.decks[key] = shuffle(pool.slice());
     }
@@ -649,7 +704,7 @@
     stopTimer();
     const c = S.current, cat = CATS[c.c];
     const lv = "🔥".repeat(c.l);
-    let html = `<div class="tag">${cat.ic} ${cat.name}</div><div class="lvl">${lv}</div>`;
+    let html = `<div class="tag">${cat.ic} ${cat.name}${c.mine ? '<span class="mine">⭐ vlastná</span>' : ""}</div><div class="lvl">${lv}</div>`;
     html += c.c === "pravda"
       ? `<div class="for">🗣️ Číta ${esc(name(S.turn))} · odpovedá ${esc(name(1 - S.turn))}</div>`
       : c.c === "poloha" ? `<div class="for">💑 Pre vás oboch · ťahal${S.genders[S.turn] === "f" ? "a" : ""} ${esc(name(S.turn))}</div>`
@@ -730,6 +785,45 @@
   $("#mSwap").addEventListener("click", () => { S.turn = 1 - S.turn; stopTimer(); renderGame(); openSheet(false); });
   $("#mReset").addEventListener("click", () => { S.score = [0, 0]; store.set("score", S.score); renderScore(); openSheet(false); toast("Skóre vynulované"); });
   $("#mSetup").addEventListener("click", () => { openSheet(false); stopTimer(); renderSetup(); show("setup"); });
+
+  /* --- VLASTNÉ KARTY --- */
+  let customFrom = "setup", cLvl = 2;
+  $("#cCat").innerHTML = Object.entries(CATS).map(([k, c]) => `<option value="${k}">${c.ic} ${c.name}</option>`).join("");
+  $("#cCat").value = "vyzva";
+
+  function renderCustom() {
+    document.querySelectorAll("#cLvl button").forEach((b) => b.classList.toggle("on", +b.dataset.v === cLvl));
+    $("#cCount").textContent = "Moje karty (" + S.custom.length + ")";
+    $("#cList").innerHTML = S.custom.length
+      ? S.custom.map((c, i) => `<div class="citem"><div class="tx"><small>${CATS[c.c].ic} ${CATS[c.c].name} · ${"🔥".repeat(c.l)}${c.s ? " · ⏱ " + fmt(c.s) : ""}</small>${esc(c.t).replace(/\{A\}/g, "<b>[kto je na ťahu]</b>").replace(/\{P\}/g, "<b>[partner/ka]</b>")}</div><button class="del" data-i="${i}" aria-label="Zmazať">🗑️</button></div>`).reverse().join("")
+      : `<div class="empty">Zatiaľ žiadne vlastné karty.</div>`;
+  }
+  function openCustom(from) { customFrom = from; renderCustom(); show("customScreen"); }
+  $("#toCustom").addEventListener("click", () => openCustom("setup"));
+  $("#mCustom").addEventListener("click", () => { openSheet(false); stopTimer(); openCustom("game"); });
+  $("#customBack").addEventListener("click", () => { document.activeElement && document.activeElement.blur(); show(customFrom); if (customFrom === "game") renderGame(); else renderSetup(); });
+  $("#cLvl").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; cLvl = +b.dataset.v; renderCustom(); });
+  document.querySelectorAll(".ins button").forEach((b) => b.addEventListener("click", () => {
+    const ta = $("#cText"), t = b.dataset.t, i = ta.selectionStart ?? ta.value.length;
+    ta.value = ta.value.slice(0, i) + t + ta.value.slice(ta.selectionEnd ?? i);
+    ta.focus(); ta.selectionStart = ta.selectionEnd = i + t.length;
+  }));
+  $("#cAdd").addEventListener("click", () => {
+    const t = $("#cText").value.trim();
+    if (!t) { toast("Najprv napíš text karty"); return; }
+    const card = { c: $("#cCat").value, l: cLvl, t, mine: true };
+    const sec = +$("#cTime").value; if (sec) card.s = sec;
+    S.custom.push(card); store.set("custom", S.custom); S.decks = {};
+    $("#cText").value = ""; $("#cTime").value = "0";
+    document.activeElement && document.activeElement.blur();
+    renderCustom(); toast("Karta pridaná ⭐");
+  });
+  $("#cList").addEventListener("click", (e) => {
+    const b = e.target.closest(".del"); if (!b) return;
+    if (!confirm("Zmazať túto kartu?")) return;
+    S.custom.splice(+b.dataset.i, 1); store.set("custom", S.custom); S.decks = {};
+    renderCustom(); toast("Karta zmazaná");
+  });
 
   /* --- KOCKY --- */
   let diceFrom = "setup", diceTurn = 0;
