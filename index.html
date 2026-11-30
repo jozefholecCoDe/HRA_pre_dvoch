@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Len my dvaja">
+<meta name="theme-color" content="#1a0b14">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Len my dvaja</title>
+<style>
+  :root {
+    --bg: #1a0b14;
+    --bg2: #2a1020;
+    --card: #fff5f7;
+    --ink: #2a1020;
+    --muted: #b98a9c;
+    --text: #fbe9ef;
+    --accent: #ff4d7d;
+    --accent2: #ff8a5c;
+    --l1: #ff9ab5;
+    --l2: #ff6a4d;
+    --l3: #e0004d;
+    --ok: #3ccf8e;
+    --radius: 22px;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, #3a1229 0%, var(--bg) 60%) fixed, var(--bg);
+    color: var(--text);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    overscroll-behavior: none;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+
+  .screen { display: none; min-height: 100dvh; padding: calc(var(--safe-t) + 16px) 18px calc(var(--safe-b) + 18px); flex-direction: column; max-width: 560px; margin: 0 auto; }
+  .screen.active { display: flex; }
+
+  h1 { font-size: 34px; line-height: 1.1; margin: 8px 0 6px; letter-spacing: -0.5px; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 22px 0 10px; font-weight: 600; }
+  p.lead { color: var(--muted); margin: 0 0 6px; }
+
+  .btn { display: block; width: 100%; padding: 17px 18px; border-radius: 16px; font-weight: 700; font-size: 17px; text-align: center; transition: transform .08s, opacity .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 8px 24px -8px rgba(255,77,125,.7); }
+  .btn-ghost { background: rgba(255,255,255,.08); color: var(--text); }
+  .btn-ok { background: var(--ok); color: #06301d; }
+  .btn:disabled { opacity: .35; }
+
+  /* gate */
+  #gate { justify-content: center; text-align: center; gap: 14px; }
+  #gate .emoji { font-size: 64px; }
+  #gate p { color: var(--muted); margin: 0 0 10px; }
+
+  /* setup */
+  .names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { background: rgba(255,255,255,.07); border-radius: 14px; padding: 8px 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); }
+  .frow { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .gbtn { font-size: 12.5px; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.1); margin: 2px -6px 0 0; }
+  .field input { width: 100%; border: 0; background: none; outline: none; font-size: 17px; padding: 2px 0 4px; -webkit-user-select: text; user-select: text; }
+
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg button { padding: 13px 6px; border-radius: 14px; background: rgba(255,255,255,.07); font-weight: 600; font-size: 15px; line-height: 1.2; }
+  .seg button small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .seg button.on { background: rgba(255,77,125,.25); box-shadow: inset 0 0 0 2px var(--accent); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 14px; border-radius: 999px; background: rgba(255,255,255,.07); font-weight: 600; font-size: 15px; }
+  .chip.on { background: rgba(255,77,125,.25); box-shadow: inset 0 0 0 2px var(--accent); }
+
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,255,255,.07); border-radius: 14px; padding: 12px 14px; margin-top: 8px; }
+  .toggle small { display: block; color: var(--muted); font-size: 13px; }
+  .switch { width: 51px; height: 31px; border-radius: 99px; background: rgba(255,255,255,.18); position: relative; flex: none; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .switch.on { background: var(--ok); }
+  .switch.on::after { transform: translateX(20px); }
+
+  .spacer { flex: 1; min-height: 20px; }
+  .note { font-size: 13px; color: var(--muted); text-align: center; margin: 12px 4px 0; }
+
+  /* game */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .iconbtn { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.08); font-size: 19px; display: grid; place-items: center; }
+  .score { display: flex; gap: 8px; font-size: 14px; }
+  .score div { background: rgba(255,255,255,.08); border-radius: 999px; padding: 7px 12px; white-space: nowrap; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
+  .score div.cur { background: rgba(255,77,125,.25); box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+  .turn { text-align: center; margin: 18px 0 8px; }
+  .turn .who { font-size: 28px; font-weight: 800; }
+  .turn .sub { color: var(--muted); font-size: 14px; }
+  .heat { display: inline-block; margin-top: 6px; font-size: 13px; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,.08); }
+
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .cat { border-radius: 20px; padding: 16px 14px; text-align: left; background: rgba(255,255,255,.07); min-height: 96px; display: flex; flex-direction: column; justify-content: space-between; transition: transform .08s; }
+  .cat:active { transform: scale(.96); }
+  .cat .ic { font-size: 30px; }
+  .cat b { font-size: 17px; }
+  .cat small { color: var(--muted); font-size: 12.5px; display: block; }
+  .cat.random.wide { grid-column: 1 / -1; }
+  .cat.random.half { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 96px; }
+  .cat.random { min-height: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; background: linear-gradient(135deg, rgba(255,77,125,.35), rgba(255,138,92,.3)); }
+
+  /* card */
+  .cardwrap { flex: 1; display: flex; align-items: center; justify-content: center; perspective: 1200px; padding: 14px 0; }
+  .card { width: 100%; background: var(--card); color: var(--ink); border-radius: var(--radius); padding: 26px 22px 22px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.7); position: relative; animation: flip .45s cubic-bezier(.2,.8,.3,1.2); }
+  @keyframes flip { from { transform: rotateY(-90deg) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+  .card .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #9a4766; }
+  .card .lvl { position: absolute; top: 22px; right: 20px; font-size: 14px; }
+  .card .title { font-size: 25px; font-weight: 800; margin: 12px 0 8px; line-height: 1.15; }
+  .card .body { font-size: 18.5px; line-height: 1.45; }
+  .card .tip { margin-top: 14px; font-size: 14px; color: #8a5a6c; background: #ffe6ee; border-radius: 12px; padding: 10px 12px; }
+  .card .for { margin-top: 10px; display: inline-block; font-size: 14px; color: #fff; background: #c2185b; font-weight: 600; padding: 4px 11px; border-radius: 99px; }
+
+  .timer { margin-top: 16px; display: flex; align-items: center; gap: 12px; }
+  .timer .t { font-variant-numeric: tabular-nums; font-size: 30px; font-weight: 800; min-width: 84px; }
+  .timer button { flex: 1; padding: 12px; border-radius: 12px; background: #2a1020; color: #fff; font-weight: 700; }
+  .timer.done .t { color: var(--l3); animation: pulse .6s ease-in-out 3; }
+  @keyframes pulse { 50% { transform: scale(1.15); } }
+  .bar { height: 6px; background: #f3d3de; border-radius: 9px; overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transform-origin: left; }
+
+  .actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+
+  /* dice */
+  .dice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  .die { aspect-ratio: 1; border-radius: 26px; background: var(--card); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.7); }
+  .die .ic { font-size: 40px; }
+  .die b { font-size: 21px; margin-top: 6px; }
+  .die.roll { animation: roll .55s ease-out; }
+  @keyframes roll { 0% { transform: rotate(-200deg) scale(.6); } 70% { transform: rotate(15deg) scale(1.05); } 100% { transform: none; } }
+  .dicewho { text-align: center; font-size: 19px; margin: 18px 0 6px; min-height: 28px; }
+  .dicewho b { color: var(--accent); }
+
+  /* sheet */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 10; }
+  .sheet-bg.open { display: block; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg2); border-radius: 26px 26px 0 0; padding: 10px 18px calc(var(--safe-b) + 18px); z-index: 11; transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.3,1), visibility 0s .28s; visibility: hidden; max-width: 560px; margin: 0 auto; }
+  .sheet.open { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.3,1); }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 9px; background: rgba(255,255,255,.25); margin: 0 auto 12px; }
+  .sheet .btn { margin-top: 10px; }
+
+  .toast { position: fixed; left: 50%; top: calc(var(--safe-t) + 14px); transform: translate(-50%, -150%); background: #fff; color: var(--ink); padding: 10px 16px; border-radius: 99px; font-weight: 600; font-size: 15px; transition: transform .3s; z-index: 20; white-space: nowrap; }
+  .toast.show { transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<!-- 18+ -->
+<section id="gate" class="screen">
+  <div class="emoji">🔥</div>
+  <h1>Len <span>my dvaja</span></h1>
+  <p>Pikantná hra pre páry. Polohy, výzvy, otázky a kocky.<br>Len pre dospelých (18+).</p>
+  <div class="spacer" style="flex:0;min-height:10px"></div>
+  <button class="btn btn-primary" id="gateYes">Mám 18+, poďme na to</button>
+  <p class="note">Pravidlo č. 1: hrá sa len to, čo chcete obaja. Hocikto môže kartu kedykoľvek preskočiť alebo hru zastaviť.</p>
+</section>
+
+<!-- Nastavenie -->
+<section id="setup" class="screen">
+  <h1>Len <span>my dvaja</span></h1>
+  <p class="lead">Nastavte si hru a striedajte sa.</p>
+
+  <h2>Hráči</h2>
+  <div class="names">
+    <div class="field"><div class="frow"><label>Hráč 1</label><button class="gbtn" data-i="0"></button></div><input id="n1" maxlength="16" autocomplete="off" placeholder="Meno"></div>
+    <div class="field"><div class="frow"><label>Hráč 2</label><button class="gbtn" data-i="1"></button></div><input id="n2" maxlength="16" autocomplete="off" placeholder="Meno"></div>
+  </div>
+
+  <h2>Intenzita</h2>
+  <div class="seg" id="lvl">
+    <button data-v="1">🌸 Jemná<small>romantika</small></button>
+    <button data-v="2">🌶️ Pikantná<small>viac odvahy</small></button>
+    <button data-v="3">🔥 Horúca<small>bez zábran</small></button>
+  </div>
+  <div class="toggle" id="escRow">
+    <div>Postupne pridávať<small>Začne jemne a každých pár kôl pritvrdí až po zvolenú intenzitu.</small></div>
+    <div class="switch" id="esc"></div>
+  </div>
+
+  <h2>Čo hráme</h2>
+  <div class="chips" id="catChips"></div>
+
+  <div class="spacer"></div>
+  <button class="btn btn-primary" id="start">Začať hru</button>
+  <button class="btn btn-ghost" id="toDice" style="margin-top:10px">🎲 Len kocky</button>
+</section>
+
+<!-- Hra -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
+    <div class="score" id="score"></div>
+    <button class="iconbtn" id="diceBtn" aria-label="Kocky">🎲</button>
+  </div>
+
+  <div id="pick" style="display:flex;flex-direction:column;flex:1">
+    <div class="turn">
+      <div class="sub">Na ťahu je</div>
+      <div class="who" id="who">—</div>
+      <div class="heat" id="heat"></div>
+    </div>
+    <div class="spacer" style="flex:.4"></div>
+    <div class="cats" id="cats"></div>
+  </div>
+
+  <div id="show" style="display:none;flex-direction:column;flex:1">
+    <div class="cardwrap"><div class="card" id="card"></div></div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="skip">Preskočiť</button>
+      <button class="btn btn-ok" id="done">Splnené ✓</button>
+    </div>
+  </div>
+</section>
+
+<!-- Kocky -->
+<section id="diceScreen" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" id="diceBack" aria-label="Späť">‹</button>
+    <div style="font-weight:700">Kocky lásky</div>
+    <div style="width:42px"></div>
+  </div>
+  <div class="dicewho" id="diceWho"></div>
+  <div class="dice">
+    <div class="die" id="d1"><div class="ic">🎲</div><b>Čo</b></div>
+    <div class="die" id="d2"><div class="ic">🎲</div><b>Kde</b></div>
+  </div>
+  <div class="dicewho" id="diceTime" style="color:var(--muted);font-size:16px"></div>
+  <div class="spacer"></div>
+  <button class="btn btn-primary" id="rollBtn">Hodiť kockami</button>
+</section>
+
+<!-- Menu -->
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <button class="btn btn-ghost" id="mSwap">Zmeniť, kto je na ťahu</button>
+  <button class="btn btn-ghost" id="mReset">Vynulovať skóre</button>
+  <button class="btn btn-ghost" id="mSetup">Nastavenia hry</button>
+  <button class="btn btn-primary" id="mClose">Pokračovať</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ============================================================
+     OBSAH HRY
+     Karta sa číta tomu, kto je na ťahu ({A}). Text je písaný jemu/jej („ty“).
+     Partner/ka (hráč {B}) – tvary podľa jeho/jej pohlavia:
+       {P} meno partnera/ky      {P2} partnera/partnerky   {P3} partnerovi/partnerke
+       {P4} partnera/partnerku    {P7} partnerom/partnerkou
+       {ho} ho/ju   {mu} mu/jej   {nom} ňom/nej   {nim} ním/ňou   {neho} neho/ňu
+     [A:muž/žena] alebo [B:muž/žena] – tvar podľa pohlavia hráča (napr. [A:urobil/urobila])
+     Polohy: {ON} a {ONA} = mená (pri páre muž+žena podľa pohlavia),
+       [ON:…/…] a [ONA:…/…] – tvary podľa nich.
+     l = intenzita 1–3, s = časovač v sekundách (nepovinné)
+     ============================================================ */
+
+  const CATS = {
+    poloha: { name: "Poloha", ic: "💞", desc: "Vyskúšajte novú polohu" },
+    vyzva:  { name: "Výzva",  ic: "⚡", desc: "Splň úlohu" },
+    pravda: { name: "Pravda", ic: "💬", desc: "Úprimná odpoveď" },
+    dotyk:  { name: "Dotyky", ic: "🤲", desc: "Masáž a hladkanie" },
+    hra:    { name: "Hra",    ic: "🎭", desc: "Rola a fantázia" },
+  };
+
+  const CARDS = [
+    // ======================= POLOHY =======================
+    // --- jemné ---
+    { c: "poloha", l: 1, title: "Misionár s pohľadom", t: "{ONA} leží na chrbte, {ON} je nad [ONA:ním/ňou]. Celý čas sa pozeráte do očí. Kto prvý uhne pohľadom, dá druhému bozk tam, kam si ten druhý vyberie.", tip: "Vankúš pod boky toho, kto leží dole, zmení uhol aj pocit." },
+    { c: "poloha", l: 1, title: "Lyžičky", t: "Ležíte na boku jeden za druhým – {ON} vzadu, {ONA} vpredu. Pomaly, tesne a veľmi intímne.", tip: "Ruka toho, kto je vzadu, má voľný prístup dopredu." },
+    { c: "poloha", l: 1, title: "Lotos", t: "{ON} sedí so skríženými nohami. {ONA} si [ON:mu/jej] sadne do lona tvárou k tvári a obíme [ON:ho/ju] nohami. Viac hojdania ako prudkých pohybov.", tip: "Skúste dýchať v rovnakom rytme." },
+    { c: "poloha", l: 1, title: "Na boku tvárou v tvár", t: "Ležíte na boku oproti sebe, nohy máte prepletené. Pomaly a s množstvom bozkov.", tip: "Ideálne, keď ste unavení, ale ešte sa vám nechce spať." },
+    { c: "poloha", l: 1, title: "Jazdkyňa", t: "{ON} leží na chrbte, {ONA} sedí na [ON:ňom/nej] a určuje tempo aj hĺbku. {ON} sa nesmie hýbať – smie používať len ruky.", tip: "Predkloniť sa, zakloniť sa – každý uhol je iný pocit." },
+    { c: "poloha", l: 1, title: "Kolená k sebe", t: "{ONA} leží na chrbte s nohami tesne pri sebe, {ON} je nad [ONA:ním/ňou] a nohy má po stranách. Tesnejšie, než by ste čakali.", tip: "Funguje najlepšie s pomalým tempom." },
+    { c: "poloha", l: 1, title: "Hojdacie objatie", t: "Sadnite si na posteľ tvárou k sebe a obopnite sa nohami. Žiadne rýchle pohyby – len sa spolu hojdajte a bozkávajte." },
+    { c: "poloha", l: 1, title: "Pomalý tanec", t: "V stoji tvárou k sebe, pevne objatí. Viac blízkosti ako pohybu a veľa bozkov.", tip: "Pomôže, keď ten nižší stojí na schode." },
+    { c: "poloha", l: 1, title: "Misionár v objatí", t: "Ako misionár, ale {ONA} pevne obopne nohami pás [ON:partnera/partnerky] a pritiahne si [ON:ho/ju] čo najbližšie. Celé telá sa dotýkajú." },
+    { c: "poloha", l: 1, title: "Lenivé ráno", t: "Lyžičky pod perinou, bez svetla a bez ponáhľania. Jediné pravidlo: celý čas len pomaly." },
+    // --- pikantné ---
+    { c: "poloha", l: 2, title: "Obrátená jazdkyňa", t: "{ON} leží na chrbte, {ONA} sedí na [ON:ňom/nej] otočená chrbtom. Nový výhľad pre oboch.", tip: "{ON} si môže podložiť hlavu vankúšom." },
+    { c: "poloha", l: 2, title: "Zozadu na kolenách", t: "{ONA} je na kolenách a lakťoch, {ON} kľačí za [ONA:ním/ňou]. {ONA} smie hovoriť len „rýchlejšie“ alebo „pomalšie“.", tip: "Vankúš pod lakte šetrí ruky." },
+    { c: "poloha", l: 2, title: "Na okraji postele", t: "{ONA} leží na chrbte na samom okraji postele, {ON} stojí alebo kľačí pred [ONA:ním/ňou].", tip: "Nohy na ramenách = hlbšie. Nohy okolo pása = bližšie." },
+    { c: "poloha", l: 2, title: "Kreslo", t: "{ON} sedí v kresle alebo na gauči. {ONA} si [ON:naňho/na ňu] sadne – tvárou alebo chrbtom, vyberá {ONA}.", tip: "Stolička bez opierok je ešte lepšia." },
+    { c: "poloha", l: 2, title: "Na bruchu", t: "{ONA} leží na bruchu, {ON} leží na [ONA:ňom/nej]. Dotýkate sa celými telami.", tip: "Vankúš pod boky toho, kto leží dole." },
+    { c: "poloha", l: 2, title: "Motýľ", t: "{ONA} leží na kraji stola alebo postele. {ON} stojí a {ONA} [ON:mu/jej] opiera nohy o ramená.", tip: "Pevný nábytok je základ." },
+    { c: "poloha", l: 2, title: "Kolíska", t: "{ON} leží na chrbte. {ONA} je nad [ON:ním/ňou] v drepe – chodidlá na posteli – a hýbe sa hore-dole. Vydrží celú minútu?", s: 60, tip: "Opierať sa rukami o hrudník pomáha." },
+    { c: "poloha", l: 2, title: "Zrkadlo", t: "Vyberte si ľubovoľnú polohu – ale pred zrkadlom, aby ste sa obaja videli.", tip: "Svetlo stlmiť, nie zhasnúť." },
+    { c: "poloha", l: 2, title: "Pavúk", t: "Sedíte oproti sebe, opretí dozadu o ruky, nohy máte prekrížené cez seba. Hýbete sa obaja naraz.", tip: "Viac smiechu ako akrobacie – a to je v poriadku." },
+    { c: "poloha", l: 2, title: "Pootočené lyžičky", t: "Ako lyžičky, ale {ONA} prehodí hornú nohu dozadu cez boky [ON:partnera/partnerky]. Hlbšie a voľná ruka má lepší prístup." },
+    { c: "poloha", l: 2, title: "Predklonená jazdkyňa", t: "{ONA} je hore a predkloní sa tak, že sa vaše hrudníky dotýkajú. {ON} [ONA:ho/ju] drží za boky a pomáha s rytmom." },
+    { c: "poloha", l: 2, title: "Gauč zozadu", t: "{ONA} kľačí na gauči a opiera sa o operadlo. {ON} stojí alebo kľačí za [ONA:ním/ňou]." },
+    { c: "poloha", l: 2, title: "Nožnice", t: "{ONA} leží na chrbte, {ON} leží na boku kolmo k [ONA:nemu/nej] a nohy máte prekrížené ako nožnice. Pomalé a nezvyčajné.", tip: "Chce to chvíľku skúšania – smiech je povolený." },
+    { c: "poloha", l: 2, title: "Hlboký misionár", t: "{ONA} leží na chrbte s kolenami pritiahnutými k hrudi, {ON} je nad [ONA:ním/ňou].", tip: "Hovorte si „viac“ alebo „menej“." },
+    // --- horúce ---
+    { c: "poloha", l: 3, title: "Pri stene", t: "{ONA} sa oprie chrbtom o stenu, {ON} stojí pred [ONA:ním/ňou]. Rýchlo, vášnivo, trochu divoko.", tip: "Ak je medzi vami výškový rozdiel, pomôže schod alebo podpätky." },
+    { c: "poloha", l: 3, title: "Zozadu v stoji", t: "{ONA} sa predkloní a oprie o stôl, kuchynskú linku alebo operadlo gauča. {ON} stojí za [ONA:ním/ňou].", tip: "Ruky na boky – alebo do vlasov, ak to obaja chcete." },
+    { c: "poloha", l: 3, title: "Ležmo zozadu", t: "{ONA} leží na bruchu s nohami pri sebe, {ON} leží na [ONA:ňom/nej]. Tesné a intenzívne.", tip: "Šepkajte si do ucha." },
+    { c: "poloha", l: 3, title: "Výťah", t: "{ON} stojí, {ONA} [ON:mu/jej] visí okolo krku a pevne [ON:ho/ju] obopína nohami. Opora o stenu je povolená aj odporúčaná.", tip: "Len ak to chrbát dovolí – inak preskočte bez hanby." },
+    { c: "poloha", l: 3, title: "Sprcha", t: "Presuňte sa do sprchy alebo vane a vyberte si polohu, ktorá sa tam dá.", tip: "Pozor na šmyk – protišmyková podložka je sexy investícia." },
+    { c: "poloha", l: 3, title: "69", t: "Ústami si navzájom robíte radosť naraz. Vyberte si, kto bude hore – alebo si ľahnite na bok.", tip: "Na boku je to najpohodlnejšie pre oboch." },
+    { c: "poloha", l: 3, title: "Tri za sebou", t: "Tri rôzne polohy po sebe bez prestávky, každá aspoň minútu. Poradie vyberá {A}.", s: 180 },
+    { c: "poloha", l: 3, title: "Nohy do neba", t: "{ONA} leží na chrbte s nohami vystretými hore, {ON} kľačí a drží [ONA:ho/ju] za členky. Veľmi hlboké – začnite pomaly." },
+    { c: "poloha", l: 3, title: "Kuchynská linka", t: "{ONA} si sadne na hranu stola alebo linky, {ON} stojí medzi [ONA:jeho/jej] nohami.", tip: "Najprv skontrolujte, či to nábytok unesie." },
+    { c: "poloha", l: 3, title: "Schody", t: "{ONA} je o schod vyššie a drží sa zábradlia, {ON} stojí za [ONA:ním/ňou].", tip: "Doma, nie na chodbe paneláku 😉" },
+    { c: "poloha", l: 3, title: "Zámok", t: "{ON} stojí pri posteli. {ONA} leží na jej kraji a prekríži nohy okolo [ON:jeho/jej] pása. Nohy sa nepúšťajú až do konca." },
+    { c: "poloha", l: 3, title: "Ruky nad hlavou", t: "{ON} leží na chrbte a má ruky nad hlavou – {ONA} [ON:mu/jej] ich drží. {ONA} je hore a má úplnú kontrolu." },
+    { c: "poloha", l: 3, title: "Hlava dole", t: "{ONA} kľačí, hrudník a hlavu má položené na posteli a boky hore. {ON} kľačí za [ONA:ním/ňou]. Veľmi hlboké – pomaly." },
+    { c: "poloha", l: 3, title: "Stolička zozadu", t: "{ON} sedí na stoličke. {ONA} si [ON:naňho/na ňu] sadne chrbtom a rukami sa opiera o [ON:jeho/jej] kolená." },
+
+    // ======================= VÝZVY =======================
+    // --- jemné ---
+    { c: "vyzva", l: 1, t: "Daj {P3} bozk, ktorý trvá aspoň 30 sekúnd. Bez prestávky.", s: 30 },
+    { c: "vyzva", l: 1, t: "Pošepkaj {P3} do ucha tri veci, ktoré na {nom} miluješ." },
+    { c: "vyzva", l: 1, t: "Zatancujte si spolu jednu pomalú pesničku. Pesničku vyberáš ty." },
+    { c: "vyzva", l: 1, t: "Pobozkaj {P4} na krk – pomaly, od ucha až po kľúčnu kosť." },
+    { c: "vyzva", l: 1, t: "Pozerajte sa navzájom do očí celú minútu bez slova. Kto sa prvý zasmeje, dáva bozk.", s: 60 },
+    { c: "vyzva", l: 1, t: "Daj {P3} päť bozkov na päť rôznych miest – na pery ani jeden." },
+    { c: "vyzva", l: 1, t: "Nakŕm {P4} niečím sladkým z kuchyne – len prstami." },
+    { c: "vyzva", l: 1, t: "Opíš {P3} vašu najlepšiu spoločnú noc tak podrobne, ako si spomenieš." },
+    { c: "vyzva", l: 1, t: "Daj {P3} tri bozky – jeden nežný, jeden vášnivý a jeden prekvapivý." },
+    { c: "vyzva", l: 1, t: "Napíš na papierik jedno želanie na dnešnú noc a daj ho {P3}. Prečíta si ho až na konci hry." },
+    { c: "vyzva", l: 1, t: "Pobozkaj {P4} na čelo, nos, bradu a nakoniec na pery – presne v tomto poradí, pomaly." },
+    { c: "vyzva", l: 1, t: "{P} ti vymyslí novú prezývku. Do konca hry ťa smie volať len ňou." },
+    { c: "vyzva", l: 1, t: "Objímaj {P4} celú minútu. Bez slov, len dýchajte spolu.", s: 60 },
+    { c: "vyzva", l: 1, t: "Povedz {P3}, čo si si na {nom} [A:všimol/všimla] ako prvé, keď ste sa spoznali." },
+    // --- pikantné ---
+    { c: "vyzva", l: 2, t: "Vyzleč {P3} jeden kúsok oblečenia – len pomocou zubov." },
+    { c: "vyzva", l: 2, t: "Zaviaž {P3} oči. Dve minúty {ho} bozkávaj kdekoľvek – {P} háda, kam prídeš nabudúce.", s: 120 },
+    { c: "vyzva", l: 2, t: "Vyzleč si jeden kúsok oblečenia – pomaly, ako pri striptíze.", s: 45 },
+    { c: "vyzva", l: 2, t: "{P} si ľahne a nesmie sa hýbať. Máš dve minúty na to, aby si {ho} [A:rozpálil/rozpálila]. Ak sa {P} pohne, máš bod navyše.", s: 120 },
+    { c: "vyzva", l: 2, t: "Pošepkaj {P3} do ucha, čo presne {mu} dnes v noci urobíš." },
+    { c: "vyzva", l: 2, t: "Prechádzaj kockou ľadu po tele {P2}, kým sa neroztopí – alebo kým to {P} vydrží.", tip: "Nemáte ľad? Poslúži studený pohár." },
+    { c: "vyzva", l: 2, t: "Sadni si {P3} do lona a bozkávajte sa. {P} má ruky za chrbtom a nesmie sa ťa dotknúť.", s: 90 },
+    { c: "vyzva", l: 2, t: "Odfoť sa sexi len pre {P4} a ukáž {mu} fotku. Potom ju môžete zmazať.", tip: "Najlepšie tam, kde sa fotky neukladajú do cloudu." },
+    { c: "vyzva", l: 2, t: "Vymeňte si spodnú bielizeň a nechajte si ju aspoň dve kolá." },
+    { c: "vyzva", l: 2, t: "{P} si vyberie miesto na svojom tele. Natri tam trochu šľahačky, medu alebo čokolády a zlízni to." },
+    { c: "vyzva", l: 2, t: "{P} vyberie pesničku. Zatancuj {mu} sexi tanec.", s: 60 },
+    { c: "vyzva", l: 2, t: "Pobozkaj {P4} na tri miesta, kde si {ho} ešte nikdy [A:nebozkával/nebozkávala]." },
+    { c: "vyzva", l: 2, t: "Sadni si {P3} na kolená a pomaly sa o {neho} otieraj. {P} má ruky za chrbtom.", s: 60 },
+    { c: "vyzva", l: 2, t: "Napíš {P3} najpikantnejšiu SMS, akú vymyslíš – aj keď sedí vedľa teba. {P} ju prečíta nahlas." },
+    { c: "vyzva", l: 2, t: "Výmena: v ďalšom kole ťahá kartu {P}, ale plníš ju ty." },
+    { c: "vyzva", l: 2, t: "Vyzleč sa do spodnej bielizne a takto zostaň najbližšie tri kolá." },
+    { c: "vyzva", l: 2, t: "Bozkávajte sa a ruky môžu ísť kamkoľvek – len nie pod oblečenie.", s: 90 },
+    { c: "vyzva", l: 2, t: "Daj si do úst kocku ľadu a pobozkaj {P4} na krk. Potom si daj glg teplého čaju a pobozkaj {ho} znova." },
+    { c: "vyzva", l: 2, t: "Prejdi {P3} jazykom od pupka až po krk – pomaly." },
+    { c: "vyzva", l: 2, t: "Pomaly {P4} vyzliekaj a pri tom {mu} šepkaj, čo sa ti na {nom} páči.", s: 90 },
+    { c: "vyzva", l: 2, t: "Ľahni si na {P4} a bozkávajte sa. Oblečenie zostáva, ruky smú všade.", s: 90 },
+    { c: "vyzva", l: 2, t: "Vyber, ktorý kúsok oblečenia si {P} vyzlečie. Späť si ho už do konca hry obliecť nesmie." },
+    // --- horúce ---
+    { c: "vyzva", l: 3, t: "Najbližšie tri minúty robíš len to, čo ti {P} povie. Bez námietok – v rámci vašich hraníc.", s: 180 },
+    { c: "vyzva", l: 3, t: "Dve minúty uspokojuj {P4} rukou. Potom prestaň – aj keby {P} [B:prosil/prosila].", s: 120 },
+    { c: "vyzva", l: 3, t: "Vyzleč sa úplne. Do konca hry zostávaš [A:nahý/nahá]." },
+    { c: "vyzva", l: 3, t: "Celú minútu potešuj {P4} ústami. Potom sa hrá ďalej – čakanie je súčasť zábavy.", s: 60 },
+    { c: "vyzva", l: 3, t: "Zviaž {P3} ruky šatkou, kravatou alebo opaskom od županu – na dve kolá.", tip: "Vždy voľne, aby sa to dalo rýchlo rozviazať." },
+    { c: "vyzva", l: 3, t: "Jednu minútu sa uspokojuj [A:sám/sama] pred {P7}. {P} sa len pozerá a nesmie sa dotknúť.", s: 60 },
+    { c: "vyzva", l: 3, t: "Na hranu: priveď {P4} tesne pred vyvrcholenie a zastav sa. Zopakuj to dvakrát." },
+    { c: "vyzva", l: 3, t: "Vyberte miesto v byte, kde ste sa ešte nemilovali. Choďte tam – hneď teraz." },
+    { c: "vyzva", l: 3, t: "{P} vyberie polohu aj miesto. Ty nenamietaš, len poslúchaš." },
+    { c: "vyzva", l: 3, t: "Používaj na {P4} len ústa – žiadne ruky. Kam, je na tebe.", s: 120 },
+    { c: "vyzva", l: 3, t: "Ak máte hračku, vytiahnite ju. Dve minúty ju používaš na {P4}.", s: 120, tip: "Nemáte? Spoločný nákup môže byť úloha na zajtra." },
+    { c: "vyzva", l: 3, t: "Pomaly sa vyzleč do naha. {P} sa pozerá, ale nesmie sa ťa dotknúť.", s: 90 },
+    { c: "vyzva", l: 3, t: "Zaviaž {P3} oči až do konca hry. Rozviazať ich smieš len ty." },
+    { c: "vyzva", l: 3, t: "Rýchlovka: máte päť minút. Vyzliecť sa smie len to najnutnejšie.", s: 300 },
+    { c: "vyzva", l: 3, t: "Vezmi ruku {P2} a veď ju presne tam a tak, ako to máš najradšej.", s: 90 },
+    { c: "vyzva", l: 3, t: "Ľahni si a užívaj si. {P} ťa minútu hladí ústami presne tam, kde chceš ty – a ty {mu} hovoríš kam.", s: 60 },
+    { c: "vyzva", l: 3, t: "Pri bozkávaní {P4} pomaly vyzleč do naha. Ty zostávaš [A:oblečený/oblečená].", s: 120 },
+    { c: "vyzva", l: 3, t: "Pošepkaj {P3} do ucha svoju najodvážnejšiu fantáziu. {P} rozhodne, či ju dnes skúsite." },
+    { c: "vyzva", l: 3, t: "Rukami a ústami sa snaž, aby {P} nahlas [B:zastonal/zastonala]. {P} sa snaží zostať úplne potichu.", s: 90 },
+    { c: "vyzva", l: 3, t: "Nahraj {P3} hlasovú správu, v ktorej opíšeš, čo s {nim} chceš robiť. Potom si ju spolu pustite." },
+    { c: "vyzva", l: 3, t: "Vymyslite spolu polohu, ktorú ste ešte nikdy neskúsili – a vyskúšajte ju." },
+    { c: "vyzva", l: 3, t: "Dve minúty držíš {P3} ruky nad hlavou a o všetkom rozhoduješ ty.", s: 120 },
+    { c: "vyzva", l: 3, t: "Masáž so šťastným koncom: najprv dve minúty masíruješ {P3} chrbát, potom sa {P} otočí a ty pokračuješ tam, kde je to najlepšie.", s: 180 },
+
+    // ======================= PRAVDA =======================
+    // Otázku nahlas číta {A}, odpovedá {B}.
+    // --- jemné ---
+    { c: "pravda", l: 1, t: "Kedy si si prvýkrát [B:pomyslel/pomyslela], že ma chceš pobozkať?" },
+    { c: "pravda", l: 1, t: "Čo je na mne najpríťažlivejšie, keď si myslím, že sa nikto nepozerá?" },
+    { c: "pravda", l: 1, t: "Na ktorú našu spoločnú chvíľu myslíš najčastejšie?" },
+    { c: "pravda", l: 1, t: "Aké oblečenie na mne máš najradšej?" },
+    { c: "pravda", l: 1, t: "Ráno, poobede, alebo v noci – kedy ma chceš najviac?" },
+    { c: "pravda", l: 1, t: "Čo by som [A:mal/mala] robiť častejšie?" },
+    { c: "pravda", l: 1, t: "Čo si si na mne [B:všimol/všimla] úplne ako prvé?" },
+    { c: "pravda", l: 1, t: "Ktorá moja vôňa ťa najviac priťahuje?" },
+    { c: "pravda", l: 1, t: "Kedy si sa so mnou [B:cítil/cítila] najviac [B:milovaný/milovaná]?" },
+    { c: "pravda", l: 1, t: "Aké romantické gesto by ťa úplne dostalo?" },
+    { c: "pravda", l: 1, t: "Ktorý náš bozk si pamätáš najlepšie?" },
+    { c: "pravda", l: 1, t: "Čo ťa na mne na prvom rande najviac prekvapilo?" },
+    // --- pikantné ---
+    { c: "pravda", l: 2, t: "Aký bol tvoj najodvážnejší sen o nás dvoch?" },
+    { c: "pravda", l: 2, t: "Ktorá časť tvojho tela je najcitlivejšia – a málokto to vie?" },
+    { c: "pravda", l: 2, t: "Na akom mieste by si to so mnou [B:chcel/chcela] skúsiť?" },
+    { c: "pravda", l: 2, t: "Čím som ťa naposledy [A:vzrušil/vzrušila] bez toho, aby som o tom [A:vedel/vedela]?" },
+    { c: "pravda", l: 2, t: "Radšej v posteli vedieš, alebo sa necháš viesť? A kedy ako?" },
+    { c: "pravda", l: 2, t: "Ktorá poloha je tvoja obľúbená a prečo?" },
+    { c: "pravda", l: 2, t: "Čo ti mám urobiť, aby si sa okamžite [B:roztopil/roztopila]?" },
+    { c: "pravda", l: 2, t: "Kde sa ťa najradšej dotýkam?" },
+    { c: "pravda", l: 2, t: "Bozky, dotyky alebo slová – čo ťa rozpáli najrýchlejšie?" },
+    { c: "pravda", l: 2, t: "Na čo myslíš, keď si [B:sám/sama] a myslíš na mňa?" },
+    { c: "pravda", l: 2, t: "Čo by si [B:chcel/chcela], aby som si [A:obliekol/obliekla] len pre teba?" },
+    { c: "pravda", l: 2, t: "Kedy si ma naposledy [B:chcel/chcela], ale [B:nepovedal/nepovedala] si to?" },
+    { c: "pravda", l: 2, t: "Ktoré slovo alebo veta odo mňa ťa v posteli najviac rozpáli?" },
+    // --- horúce ---
+    { c: "pravda", l: 3, t: "Povedz mi jednu fantáziu, ktorú si mi ešte nikdy [B:nepovedal/nepovedala]." },
+    { c: "pravda", l: 3, t: "Čo by si [B:chcel/chcela], aby som ti dnes [A:urobil/urobila] – presne a do detailu?" },
+    { c: "pravda", l: 3, t: "Je niečo, čo by si [B:chcel/chcela] skúsiť, ale hanbíš sa to povedať? Teraz je ten správny čas." },
+    { c: "pravda", l: 3, t: "Ktorá naša noc bola najlepšia a čo presne ju urobilo výnimočnou?" },
+    { c: "pravda", l: 3, t: "Hračky, putá, rolové hry, sex mimo domu – čo z toho ťa láka najviac?" },
+    { c: "pravda", l: 3, t: "Opíš svoj ideálny orgazmus – kde, ako a s čím." },
+    { c: "pravda", l: 3, t: "Aký zvuk odo mňa ťa najviac vzrušuje?" },
+    { c: "pravda", l: 3, t: "Je nejaké miesto mimo domu, kde by si to [B:chcel/chcela] skúsiť?" },
+    { c: "pravda", l: 3, t: "Čo ťa vzrušuje, aj keď by si to nikdy nahlas [B:nepovedal/nepovedala]?" },
+    { c: "pravda", l: 3, t: "Nežne, alebo divoko? Na stupnici od 1 do 10 – koľko dnes?" },
+    { c: "pravda", l: 3, t: "Čo ti robím ústami najradšej – a čo by som [A:mal/mala] robiť inak?" },
+    { c: "pravda", l: 3, t: "[B:Videl/Videla] si niekedy vo filme niečo, čo by si so mnou [B:chcel/chcela] skúsiť?" },
+    { c: "pravda", l: 3, t: "Ktorú časť môjho tela by si [B:chcel/chcela] mať práve teraz v rukách?" },
+    { c: "pravda", l: 3, t: "Čo z toho, čo sme ešte nerobili, by sme mali skúsiť ešte tento mesiac?" },
+
+    // ======================= DOTYKY =======================
+    // --- jemné ---
+    { c: "dotyk", l: 1, t: "Masíruj {P3} ramená a šiju.", s: 120 },
+    { c: "dotyk", l: 1, t: "Píš {P3} prstom slová na chrbát. {P} háda, čo si [A:napísal/napísala]." },
+    { c: "dotyk", l: 1, t: "Masíruj {P3} chodidlá – s krémom alebo olejom, ak máte.", s: 120 },
+    { c: "dotyk", l: 1, t: "Hlaď {P4} po vlasoch a po tvári, kým nezavrie oči.", s: 60 },
+    { c: "dotyk", l: 1, t: "Bozkávaj {P3} ruku – od prstov až po lakeť. Pomaly." },
+    { c: "dotyk", l: 1, t: "Masíruj {P3} dlane a prsty – každý prst zvlášť.", s: 90 },
+    { c: "dotyk", l: 1, t: "Bozkávaj {P4} po celej tvári – líca, viečka, spánky.", s: 30 },
+    { c: "dotyk", l: 1, t: "Hlaď {P4} po chrbte pod tričkom, pomaly a pravidelne.", s: 120 },
+    // --- pikantné ---
+    { c: "dotyk", l: 2, t: "Masíruj {P3} chrbát olejom. Ruky smú zísť nižšie, ak to {P} dovolí.", s: 180 },
+    { c: "dotyk", l: 2, t: "Zaviaž {P3} oči. Dotýkaj sa {P2} rôznymi vecami (pierko, ľad, látka, štetec…) a {P} háda, čo to je." },
+    { c: "dotyk", l: 2, t: "Hlaď {P4} po vnútornej strane stehien – ale nikdy nie tam, kde by to {P} [B:chcel/chcela] najviac.", s: 90 },
+    { c: "dotyk", l: 2, t: "Bozkávaj {P4} od pier pomaly smerom nadol. Zastav sa pri páse.", s: 90 },
+    { c: "dotyk", l: 2, t: "Jemne hryzkaj {P4} na krku a ušných lalôčikoch.", s: 60 },
+    { c: "dotyk", l: 2, t: "Bozkávaj {P4} po chrbte – od krku až po kríže.", s: 90 },
+    { c: "dotyk", l: 2, t: "Masíruj {P3} stehná a lýtka, ideálne s olejom.", s: 120 },
+    { c: "dotyk", l: 2, t: "Hlaď {P4} len končekmi prstov – tak jemne, že to sotva cíti.", s: 90 },
+    { c: "dotyk", l: 2, t: "Bozkávaj {P4} na bruchu, tesne nad okrajom spodnej bielizne.", s: 60 },
+    // --- horúce ---
+    { c: "dotyk", l: 3, t: "Celotelová masáž: {P} je [B:nahý/nahá] a žiadne miesto nie je zakázané.", s: 240 },
+    { c: "dotyk", l: 3, t: "Dotýkaj sa {P2} len jazykom. Miesta vyberá {P}.", s: 90 },
+    { c: "dotyk", l: 3, t: "{P} ti presne hovorí, kde a ako sa [B:ho/jej] máš dotýkať. Riaď sa každým slovom.", s: 120 },
+    { c: "dotyk", l: 3, t: "Dráždi {P4}: dotýkaj sa všade okolo najcitlivejších miest, ale nikdy nie priamo na nich.", s: 120 },
+    { c: "dotyk", l: 3, t: "{P} si ľahne na brucho. Bozkávaj a jemne hryzkaj {ho} od pliec až po kolená.", s: 120 },
+    { c: "dotyk", l: 3, t: "Obaja nahí: pomaly sa celým telom otieraj o {P4}, ako pri masáži bez rúk.", s: 90 },
+    { c: "dotyk", l: 3, t: "Bozkávaj {P4} na vnútornej strane stehien – stále vyššie a vyššie. Zastav sa tesne pred cieľom.", s: 90 },
+    { c: "dotyk", l: 3, t: "Olejom pomaly masíruj {P4} tam, kde je to najcitlivejšie. Tempo určuje {P}.", s: 120 },
+
+    // ======================= HRA =======================
+    // --- jemné ---
+    { c: "hra", l: 1, t: "Najbližšie dve kolá ste na prvom rande. Predstavte sa navzájom, ako keby ste sa práve stretli." },
+    { c: "hra", l: 1, t: "Toto kolo si [A:šéf/šéfka] ty. {P} ti musí splniť jedno milé želanie." },
+    { c: "hra", l: 1, t: "Teplo – zima: v duchu si vyber jedno miesto na svojom tele. {P} ho hľadá bozkami a ty napovedáš „teplo“ alebo „zima“, kým ho {P} nenájde." },
+    { c: "hra", l: 1, t: "Fotograf: fotíš {P4} ako na módnom fotení a navádzaš {ho} do póz. Fotky potom zmažte – alebo si ich nechajte." },
+    { c: "hra", l: 1, t: "Slepá ochutnávka: {P} zavrie oči a ty {mu} dávaš ochutnať niečo z kuchyne. Za každý správny tip dostane bozk." },
+    { c: "hra", l: 1, t: "Komplimenty: striedajte sa v komplimentoch. Kto prvý nevie, čo povedať, dáva bozk. Začínaš ty." },
+    // --- pikantné ---
+    { c: "hra", l: 2, t: "Masáž na objednávku: si [A:masér/masérka], {P} je [B:klient/klientka] a platí za „špeciálnu službu“. Dohodnite sa, čo zahŕňa.", s: 180 },
+    { c: "hra", l: 2, t: "Cudzinci v bare: zbaľ {P4} najhoršou balíacou vetou, akú vymyslíš. {P} sa musí nechať zbaliť." },
+    { c: "hra", l: 2, t: "Ticho: tri minúty {P4} bozkávaš a hladíš a {P} nesmie vydať ani hlások. Ak nevydrží, vyhrávaš ty.", s: 180 },
+    { c: "hra", l: 2, t: "Zrkadlo: čokoľvek robíš {P3}, {P} musí hneď zopakovať na tebe. Úplne všetko.", s: 90 },
+    { c: "hra", l: 2, t: "Režisér: hovoríš {P3}, ako sa má hýbať, pozerať a čo robiť – ako vo filme.", s: 120 },
+    { c: "hra", l: 2, t: "Výsluch: {P} ťa vypočúva. Za každú vyhýbavú odpoveď si vyzlečieš jeden kúsok oblečenia." },
+    { c: "hra", l: 2, t: "Hotelová služba: si obsluha a splníš {P3} jedno želanie „na izbu“." },
+    { c: "hra", l: 2, t: "Súkromný tanec: {P} sedí na stoličke a ty {mu} tancuješ. {P} sa ťa smie dotknúť, len keď to dovolíš.", s: 120 },
+    // --- horúce ---
+    { c: "hra", l: 3, t: "Päť minút si [A:pánom/paňou] situácie ty. {P} poslúcha. Stop slovo platí vždy.", s: 300 },
+    { c: "hra", l: 3, t: "Vyberte si spoločnú fantáziu (doktor, šéf, neznámy, policajt…) a hrajte ju aspoň päť minút.", s: 300 },
+    { c: "hra", l: 3, t: "Zákaz dotyku: {P} sa ťa nesmie dotknúť rukami, kým nepovieš „teraz“." },
+    { c: "hra", l: 3, t: "Neznámi: spoznali ste sa pred piatimi minútami a nemáte čas strácať čas. Hrajte to.", s: 300 },
+    { c: "hra", l: 3, t: "Trón: {P} sedí ako [B:kráľ/kráľovná] a ty {ho} uctievaš presne tak, ako si želá.", s: 180 },
+    { c: "hra", l: 3, t: "Hodina: si [A:učiteľ/učiteľka] a {P} sa učí, ako ťa správne potešiť. Keď niečo robí zle, opravíš {ho} – vezmeš {jeho} ruku do svojej a ukážeš, ako na to.", s: 180 },
+    { c: "hra", l: 3, t: "Väzeň: {P} má zviazané ruky a ty si [A:dozorca/dozorkyňa]. Rozviažeš {ho}, až keď si to podľa teba zaslúži.", tip: "Zväzujte vždy voľne." },
+    { c: "hra", l: 3, t: "Odmena a trest: kladieš {P3} otázky o sebe. Za správnu odpoveď dostane bozk, kam si vyberie, za nesprávnu jemné plesnutie po zadku." },
+  ];
+
+  const DICE_ACT = [
+    ["💋", "Pobozkaj"], ["👅", "Olízni"], ["🤲", "Masíruj"], ["🪶", "Pohlaď"],
+    ["🤭", "Poštekli"], ["✨", "Prejdi prstami po"], ["🦷", "Jemne zahryzni"], ["🫦", "Cmúľ"], ["✋", "Stisni"],
+  ];
+  const DICE_PART = {
+    1: [["👂", "Ucho"], ["🦒", "Krk"], ["✋", "Dlaň"], ["👄", "Pery"], ["🦶", "Chodidlo"], ["🙆", "Ramená"], ["😊", "Líce"], ["🤚", "Zápästie"]],
+    2: [["🍑", "Zadok"], ["🦵", "Stehno"], ["🫀", "Hruď"], ["🌀", "Pupok"], ["🔙", "Kríže"], ["🦵", "Vnútro stehna"], ["🧍", "Chrbát"]],
+    3: [["🔥", "Hocikde"], ["🍒", "Bradavky"], ["🍑", "Zadok"], ["❤️‍🔥", "Intímne miesto"], ["🦵", "Vnútro stehna"], ["🔥", "Kde chce partner"]],
+  };
+  const DICE_TIME = ["10 sekúnd", "20 sekúnd", "30 sekúnd", "1 minútu", "kým partner nepovie dosť"];
+
+  /* ============================================================ */
+
+  const $ = (s) => document.querySelector(s);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("lmd_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem("lmd_" + k, JSON.stringify(v)); } catch {} },
+  };
+
+  const S = {
+    names: store.get("names", ["", ""]),
+    genders: store.get("genders", ["m", "f"]),
+    level: store.get("level", 2),
+    escalate: store.get("escalate", true),
+    cats: store.get("cats", Object.keys(CATS)),
+    score: store.get("score", [0, 0]),
+    turn: 0,
+    round: 0,
+    decks: {},
+    current: null,
+  };
+
+  const name = (i) => (S.names[i] || "").trim() || (i === 0 ? "Hráč 1" : "Hráč 2");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  // kto je „ON“ a „ONA“ v polohách: pri páre muž+žena podľa pohlavia, inak hráč 1 a hráč 2
+  function roles() {
+    const g = S.genders;
+    if (g[0] !== g[1]) return g[0] === "m" ? { ON: 0, ONA: 1 } : { ON: 1, ONA: 0 };
+    return { ON: 0, ONA: 1 };
+  }
+  const MACROS = {
+    P2: "partnera/partnerky", P3: "partnerovi/partnerke", P4: "partnera/partnerku",
+    P7: "partnerom/partnerkou", ho: "ho/ju", mu: "mu/jej", nom: "ňom/nej", nim: "ním/ňou", neho: "neho/ňu", jeho: "jeho/jej",
+  };
+  function fill(t) {
+    const who = { A: S.turn, B: 1 - S.turn, ...roles() };
+    const pickG = (i, m, f) => (S.genders[i] === "f" ? f : m);
+    return esc(t)
+      .replace(/\{(P7|P2|P3|P4|ho|mu|nom|nim|neho|jeho)\}/g, (_, k) => { const [m, f] = MACROS[k].split("/"); return pickG(who.B, m, f); })
+      .replace(/\[(ONA|ON|A|B):([^\/\]]*)\/([^\]]*)\]/g, (_, k, m, f) => pickG(who[k], m, f))
+      .replace(/\{(ONA|ON|A|B|P)\}/g, (_, k) => "<b>" + esc(name(who[k === "P" ? "B" : k])) + "</b>");
+  }
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const vibrate = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+
+  function show(id) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    window.scrollTo(0, 0);
+  }
+
+  let toastT;
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  /* --- aktuálna intenzita --- */
+  function heat() {
+    if (!S.escalate) return S.level;
+    // každých 6 ťahov (3 kolá) o stupeň vyššie
+    return Math.min(S.level, 1 + Math.floor(S.round / 6));
+  }
+  const HEAT_LABEL = { 1: "🌸 Jemná", 2: "🌶️ Pikantná", 3: "🔥 Horúca" };
+
+  /* --- balíky kariet bez opakovania --- */
+  function draw(cat) {
+    const h = heat();
+    const key = cat + ":" + h;
+    if (!S.decks[key] || !S.decks[key].length) {
+      // najprv karty presne aktuálnej intenzity, doplnené nižšími
+      let pool = CARDS.filter((c) => c.c === cat && c.l === h);
+      if (pool.length < 4) pool = CARDS.filter((c) => c.c === cat && c.l <= h);
+      if (!pool.length) pool = CARDS.filter((c) => c.c === cat);
+      S.decks[key] = shuffle(pool.slice());
+    }
+    return S.decks[key].pop();
+  }
+
+  /* --- SETUP --- */
+  function renderSetup() {
+    $("#n1").value = S.names[0];
+    $("#n2").value = S.names[1];
+    document.querySelectorAll(".gbtn").forEach((b) => { b.textContent = S.genders[+b.dataset.i] === "f" ? "👩 žena" : "👨 muž"; });
+    document.querySelectorAll("#lvl button").forEach((b) => b.classList.toggle("on", +b.dataset.v === S.level));
+    $("#esc").classList.toggle("on", S.escalate);
+    $("#escRow").style.display = S.level === 1 ? "none" : "";
+    $("#catChips").innerHTML = Object.entries(CATS).map(([k, c]) =>
+      `<button class="chip ${S.cats.includes(k) ? "on" : ""}" data-k="${k}">${c.ic} ${c.name}</button>`).join("");
+    $("#start").disabled = !S.cats.length;
+  }
+
+  $("#lvl").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.level = +b.dataset.v; store.set("level", S.level); renderSetup();
+  });
+  $("#escRow").addEventListener("click", () => { S.escalate = !S.escalate; store.set("escalate", S.escalate); renderSetup(); });
+  $("#catChips").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    const k = b.dataset.k;
+    S.cats = S.cats.includes(k) ? S.cats.filter((x) => x !== k) : [...S.cats, k];
+    store.set("cats", S.cats); renderSetup();
+  });
+  document.querySelectorAll(".gbtn").forEach((b) => b.addEventListener("click", () => {
+    const i = +b.dataset.i; S.genders[i] = S.genders[i] === "f" ? "m" : "f"; store.set("genders", S.genders); renderSetup();
+  }));
+  ["#n1", "#n2"].forEach((id, i) => $(id).addEventListener("input", (e) => { S.names[i] = e.target.value; store.set("names", S.names); }));
+
+  $("#start").addEventListener("click", () => {
+    document.activeElement && document.activeElement.blur();
+    S.decks = {}; S.round = 0; S.turn = Math.random() < 0.5 ? 0 : 1;
+    renderGame(); show("game"); keepAwake();
+    toast("Začína " + name(S.turn) + " 🎉");
+  });
+
+  /* --- GAME --- */
+  function renderScore() {
+    $("#score").innerHTML = [0, 1].map((i) =>
+      `<div class="${i === S.turn ? "cur" : ""}">${esc(name(i))} · ${S.score[i]}</div>`).join("");
+  }
+
+  function renderGame() {
+    renderScore();
+    $("#who").textContent = name(S.turn);
+    $("#heat").textContent = HEAT_LABEL[heat()];
+    const cats = S.cats.map((k) => {
+      const c = CATS[k];
+      return `<button class="cat" data-k="${k}"><span class="ic">${c.ic}</span><span><b>${c.name}</b><small>${c.desc}</small></span></button>`;
+    });
+    cats.push(`<button class="cat random ${S.cats.length % 2 ? "half" : "wide"}" data-k="*"><span class="ic">🎰</span><span><b>Prekvap ma</b><small>Náhodná kategória</small></span></button>`);
+    $("#cats").innerHTML = cats.join("");
+    $("#pick").style.display = "flex";
+    $("#show").style.display = "none";
+  }
+
+  $("#cats").addEventListener("click", (e) => {
+    const b = e.target.closest(".cat"); if (!b) return;
+    let k = b.dataset.k;
+    if (k === "*") k = pick(S.cats);
+    S.current = draw(k);
+    renderCard();
+    vibrate(15);
+  });
+
+  let timer = null;
+  function stopTimer() { if (timer) { clearInterval(timer.iv); timer = null; } }
+
+  function renderCard() {
+    stopTimer();
+    const c = S.current, cat = CATS[c.c];
+    const lv = "🔥".repeat(c.l);
+    let html = `<div class="tag">${cat.ic} ${cat.name}</div><div class="lvl">${lv}</div>`;
+    html += c.c === "pravda"
+      ? `<div class="for">🗣️ Číta ${esc(name(S.turn))} · odpovedá ${esc(name(1 - S.turn))}</div>`
+      : c.c === "poloha" ? `<div class="for">💑 Pre vás oboch · ťahal${S.genders[S.turn] === "f" ? "a" : ""} ${esc(name(S.turn))}</div>`
+      : `<div class="for">👉 Plní ${esc(name(S.turn))}</div>`;
+    if (c.title) html += `<div class="title">${fill(c.title)}</div>`;
+    html += `<div class="body" ${c.title ? "" : 'style="margin-top:14px;font-size:21px"'}>${fill(c.t)}</div>`;
+    if (c.tip) html += `<div class="tip">💡 ${fill(c.tip)}</div>`;
+    if (c.s) html += `<div class="timer" id="tmr"><div class="t" id="tt">${fmt(c.s)}</div><button id="tbtn">▶ Spustiť časovač</button></div><div class="bar"><i id="tbar"></i></div>`;
+    const card = $("#card");
+    card.innerHTML = html;
+    card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+    $("#pick").style.display = "none";
+    $("#show").style.display = "flex";
+    if (c.s) $("#tbtn").addEventListener("click", toggleTimer);
+  }
+
+  const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+
+  function toggleTimer() {
+    const total = S.current.s;
+    if (timer) {
+      timer.paused = !timer.paused;
+      if (!timer.paused) timer.end = Date.now() + timer.left * 1000;
+      $("#tbtn").textContent = timer.paused ? "▶ Pokračovať" : "❚❚ Pauza";
+      return;
+    }
+    timer = { end: Date.now() + total * 1000, left: total, paused: false };
+    $("#tbtn").textContent = "❚❚ Pauza";
+    timer.iv = setInterval(() => {
+      if (timer.paused) return;
+      timer.left = Math.max(0, (timer.end - Date.now()) / 1000);
+      $("#tt").textContent = fmt(Math.ceil(timer.left));
+      $("#tbar").style.transform = `scaleX(${timer.left / total})`;
+      if (timer.left <= 0) {
+        stopTimer();
+        $("#tmr").classList.add("done");
+        $("#tbtn").textContent = "Čas vypršal ✓";
+        beep(); vibrate([200, 100, 200]);
+      }
+    }, 200);
+  }
+
+  let actx;
+  function beep() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.25, 0.5].forEach((d) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0.0001, actx.currentTime + d);
+        g.gain.exponentialRampToValueAtTime(0.25, actx.currentTime + d + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d + 0.18);
+        o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.2);
+      });
+    } catch {}
+  }
+  // iOS odomkne zvuk až po dotyku
+  document.addEventListener("touchend", () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} }, { once: true });
+
+  function nextTurn() {
+    stopTimer();
+    const before = heat();
+    S.turn = 1 - S.turn; S.round++;
+    renderGame();
+    if (heat() > before) toast("Pritvrdzujeme → " + HEAT_LABEL[heat()]);
+  }
+
+  $("#done").addEventListener("click", () => {
+    S.score[S.turn]++; store.set("score", S.score); vibrate(25); nextTurn();
+  });
+  $("#skip").addEventListener("click", () => { toast("Preskočené – žiadny problém 😉"); nextTurn(); });
+
+  /* --- MENU --- */
+  const openSheet = (o) => { $("#sheet").classList.toggle("open", o); $("#sheetBg").classList.toggle("open", o); };
+  $("#menuBtn").addEventListener("click", () => openSheet(true));
+  $("#sheetBg").addEventListener("click", () => openSheet(false));
+  $("#mClose").addEventListener("click", () => openSheet(false));
+  $("#mSwap").addEventListener("click", () => { S.turn = 1 - S.turn; stopTimer(); renderGame(); openSheet(false); });
+  $("#mReset").addEventListener("click", () => { S.score = [0, 0]; store.set("score", S.score); renderScore(); openSheet(false); toast("Skóre vynulované"); });
+  $("#mSetup").addEventListener("click", () => { openSheet(false); stopTimer(); renderSetup(); show("setup"); });
+
+  /* --- KOCKY --- */
+  let diceFrom = "setup", diceTurn = 0;
+  function openDice(from) {
+    diceFrom = from; diceTurn = from === "game" ? S.turn : diceTurn;
+    $("#diceWho").innerHTML = "Hádže: <b>" + esc(name(diceTurn)) + "</b>";
+    $("#diceTime").textContent = "";
+    show("diceScreen"); keepAwake();
+  }
+  $("#toDice").addEventListener("click", () => openDice("setup"));
+  $("#diceBtn").addEventListener("click", () => { stopTimer(); openDice("game"); });
+  $("#diceBack").addEventListener("click", () => { show(diceFrom); if (diceFrom === "game") renderGame(); else renderSetup(); });
+  $("#rollBtn").addEventListener("click", () => {
+    const parts = [].concat(...[1, 2, 3].filter((l) => l <= S.level).map((l) => DICE_PART[l]));
+    const a = pick(DICE_ACT), p = pick(parts);
+    [["#d1", a], ["#d2", p]].forEach(([id, v]) => {
+      const d = $(id); d.classList.remove("roll"); void d.offsetWidth; d.classList.add("roll");
+      d.innerHTML = `<div class="ic">${v[0]}</div><b>${esc(v[1])}</b>`;
+    });
+    $("#diceWho").innerHTML = "<b>" + esc(name(diceTurn)) + "</b> → " + esc(name(1 - diceTurn));
+    $("#diceTime").textContent = "⏱ " + pick(DICE_TIME);
+    diceTurn = 1 - diceTurn;
+    vibrate(30);
+  });
+
+  /* --- obrazovka nezhasne počas hry (ak to iOS dovolí) --- */
+  let lock = null;
+  async function keepAwake() {
+    try { if ("wakeLock" in navigator && !lock) { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => (lock = null)); } } catch {}
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !$("#setup").classList.contains("active")) keepAwake(); });
+
+  /* --- štart --- */
+  $("#gateYes").addEventListener("click", () => { store.set("adult", true); renderSetup(); show("setup"); });
+  if (store.get("adult", false)) { renderSetup(); show("setup"); } else show("gate");
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
